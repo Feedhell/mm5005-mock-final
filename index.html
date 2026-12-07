@@ -85,7 +85,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .track{grid-column:1/-1;grid-row:2}.opt{padding:10px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
 </style>
-<link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="theme.css?v=7">
 </head>
 <body>
 <header class="band"><div class="wrap">
@@ -96,7 +96,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <select id="rule"><option value="4,2">+4 correct, −2 wrong, 0 blank</option><option value="2,1">+2 correct, −1 wrong</option><option value="4,1">+4 correct, −1 wrong</option><option value="5,1">+5 correct, −1 wrong</option></select></label>
 <span class="chip">+4 benar · −2 salah · 0 kosong</span> <span class="chip">Answered <b id="ans">0</b></span>
 <span class="chip" id="tchip" hidden>Time <b id="tm" class="num">0:00</b></span>
-<button id="submitTop" class="primary">Submit test</button>
+<button id="submitTop" class="primary">Submit test</button> <button id="replayTop" style="background:#e21b3c;color:#fff">Replay</button>
 <button id="lbOpen">Leaderboard</button>
 <button id="histOpen">Past attempts</button>
 </div>
@@ -189,8 +189,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lbs button.p{background:#17191c;color:#fff;border-color:#17191c}
 @media(max-width:560px){.lbd .hide-s{display:none}}
 </style>
-<script src="config.js?v=6"></script>
-<script src="shim.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="shim.js?v=7"></script>
 <script>
 window.LB=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -451,5 +451,8 @@ $('histView').onclick=e=>{const b=e.target.closest('button[data-hf]');if(b){hf=b
 {$('tchip').hidden=false;const tick=()=>{$('tm').textContent=clock(S.el)};tick();setInterval(()=>{if(!S.done&&!document.hidden){S.el=(S.el||0)+1;tick();if(S.el%5===0)save()}else tick()},1000)}
 }
 </script>
+<script>(function(){var b=document.getElementById('replayTop'),armed=0,t;b.onclick=function(){var done=document.getElementById('submitTop').textContent.indexOf('See')===0;
+if(!done&&!armed){armed=1;b.textContent='Click again: new questions, current answers are cleared';clearTimeout(t);t=setTimeout(function(){armed=0;b.textContent='Replay'},4000);return}
+armed=0;clearTimeout(t);b.textContent='Replay';document.getElementById('retry').click()}})();</script>
 </body>
 </html>
