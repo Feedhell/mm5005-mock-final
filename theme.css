@@ -56,3 +56,12 @@ header.band{padding-top:72px}
 .bub.flag::after{content:"⚑";position:absolute;top:-7px;right:-6px;font-size:11px;line-height:1;color:#b35f00;background:#fff;border-radius:50%;padding:1px 2px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .bub.cur.flag{box-shadow:0 0 0 2px #fff,0 0 0 4px #d89e00}
 #flag.on{background:#ff8a00;color:#fff}
+@media(max-width:900px){
+  #exam.grid{gap:14px}
+  #exam.grid>div:first-child{display:contents}
+  #exam #qcard{order:1}
+  #exam .sheet{order:2;padding:10px}
+  #exam .sheet>p,#exam .sheet .legend{display:none}
+  #exam #essays{order:3;margin-top:0!important}
+  #exam .bubs{gap:4px}
+}
