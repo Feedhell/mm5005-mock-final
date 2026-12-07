@@ -85,16 +85,16 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .track{grid-column:1/-1;grid-row:2}.opt{padding:10px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
 </style>
-<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="theme.css?v=5">
 </head>
 <body>
 <header class="band"><div class="wrap">
 <h1>MM5005 Mock Exam Final</h1>
 <p class="meta">MM5005 final exam practice · macroeconomics (W10–W15) · <span id="cnt"></span></p>
 <div class="bar">
-<label class="chip" for="rule">Scoring&nbsp;
+<label class="chip" for="rule" style="display:none">Scoring&nbsp;
 <select id="rule"><option value="4,2">+4 correct, −2 wrong, 0 blank</option><option value="2,1">+2 correct, −1 wrong</option><option value="4,1">+4 correct, −1 wrong</option><option value="5,1">+5 correct, −1 wrong</option></select></label>
-<span class="chip">Answered <b id="ans">0</b></span>
+<span class="chip">+4 benar · −2 salah · 0 kosong</span> <span class="chip">Answered <b id="ans">0</b></span>
 <span class="chip" id="tchip" hidden>Time <b id="tm" class="num">0:00</b></span>
 <button id="submitTop" class="primary">Submit test</button>
 <button id="lbOpen">Leaderboard</button>
@@ -140,7 +140,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <h3>By topic</h3>
 <div id="topics"></div>
 <div id="lbf" style="margin-top:18px"></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button id="retry" class="primary">Retake this version</button><button id="toEss">See essay answers</button></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button id="retry" class="primary">Replay (new questions)</button><button id="toEss">See essay answers</button></div>
 </div>
 <aside class="sheet"><h3>Marked sheet</h3><p>Green = correct, red = wrong, empty = blank. Tap to review.</p><div class="bubs" id="rbubs"></div></aside>
 </div>
@@ -189,8 +189,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lbs button.p{background:#17191c;color:#fff;border-color:#17191c}
 @media(max-width:560px){.lbd .hide-s{display:none}}
 </style>
-<script src="config.js?v=3"></script>
-<script src="shim.js?v=3"></script>
+<script src="config.js?v=5"></script>
+<script src="shim.js?v=5"></script>
 <script>
 window.LB=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -250,7 +250,7 @@ let dlg=null;
 function build(){
   if(dlg)return;
   dlg=document.createElement('dialog');dlg.className='lbd';dlg.setAttribute('aria-labelledby','lbTitle');
-  dlg.innerHTML='<div class="hd"><div><h2 id="lbTitle">Leaderboard</h2><p class="sub" id="lbSub"></p></div><button class="x" id="lbX" aria-label="Close">×</button></div><div class="bd"><label class="st" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">Show <select id="lbScope" style="font:600 14px Inter,sans-serif;border:1.5px solid #c9ced6;border-radius:8px;padding:6px 8px;min-height:36px"></select></label><p class="st" id="lbSt"></p><div id="lbBody"></div><p class="st">Ranked by points at +4 correct, −2 wrong, 0 blank, whichever rule was chosen while playing, so every run is compared the same way. The board is live and shared with everyone who opens this website.</p></div>';
+  dlg.innerHTML='<div class="hd"><div><h2 id="lbTitle">Leaderboard</h2><p class="sub" id="lbSub"></p></div><button class="x" id="lbX" aria-label="Close">×</button></div><div class="bd"><label class="st" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">Show <select id="lbScope" style="font:600 14px Inter,sans-serif;border:1.5px solid #c9ced6;border-radius:8px;padding:6px 8px;min-height:36px"></select></label><p class="st" id="lbSt"></p><div id="lbBody"></div><p class="st">Ranked by points at +4 correct, −2 wrong, 0 blank, faster time wins a tie. The board is live and shared with everyone who opens this website.</p></div>';
   document.body.appendChild(dlg);
   dlg.querySelector('#lbX').onclick=()=>dlg.close();
   dlg.querySelector('#lbScope').onchange=e=>{scope=e.target.value;edit=null;conf=null;err='';paint()};
@@ -350,8 +350,8 @@ if(!S.a||S.a.length!==N||!S.p||S.p.length!==N){S=fresh()}
 build();
 const clock=s=>{s=Math.max(0,s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
-const cnt=()=>$('cnt').textContent=Q.length+' multiple choice + '+E.length+' essays · stopwatch runs while you work (no limit)'+(D.bank?' · new random draw on every retake':'');cnt();
-$('rule').value=String(S.rule);
+const cnt=()=>$('cnt').textContent=Q.length+' multiple choice + '+E.length+' essays · stopwatch runs while you work (no limit)'+(D.bank?' · new random draw on every replay':'');cnt();
+S.rule='4,2';$('rule').value=String(S.rule);
 let lbRes='';LB.setBoard('mock-'+D.id.replace('classic-',''),document.title.replace(/^MM5005 /,''));
 $('lbOpen').onclick=LB.open;
 const refs=q=>q.refs.map((r,k)=>'<div><b>Reference '+(k+1)+':</b> '+esc(r)+'</div>').join('');
@@ -426,7 +426,7 @@ function showResult(){
   const sc=r*W()-w*P(),max=Q.length*W();
   $('score').textContent=sc+' / '+max;
   if(lbRes!==r+'/'+w+'/'+b){lbRes=r+'/'+w+'/'+b;LB.form($('lbf'),{correct:r,wrong:w,blank:b,total:Q.length,sec:S.el||0})}
-  $('scorenote').textContent=Math.round(Math.max(0,sc)/max*100)+'% of the maximum under +'+W()+' / −'+P()+' · switch the rule at the top to compare';
+  $('scorenote').textContent=Math.round(Math.max(0,sc)/max*100)+'% of the maximum under +'+W()+' / −'+P()+'';
   $('stats').innerHTML=[['Correct',r],['Wrong',w],['Blank',b],['Accuracy',(r+w?Math.round(r/(r+w)*100):0)+'%']].concat([['Time',clock(S.el)]]).map(x=>'<div class="stat"><div class="note">'+x[0]+'</div><div class="num">'+x[1]+'</div></div>').join('');
   $('topics').innerHTML=Object.entries(T).map(([t,v])=>'<div class="row"><span>'+esc(t)+'</span><div class="track"><div class="fill" style="width:'+Math.round(v.r/v.n*100)+'%"></div></div><span class="num" style="text-align:right">'+v.r+' / '+v.n+'</span></div>').join('');
   $('rbubs').innerHTML=Q.map((q,k)=>'<button class="bub'+(S.a[k]===null?'':S.a[k]===q.ans?' right':' wrong')+'" data-k="'+k+'">'+(k+1)+'</button>').join('');
@@ -439,7 +439,7 @@ function review(f){
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)review(b.dataset.f)};
 $('rbubs').onclick=e=>{const b=e.target.closest('.bub');if(!b)return;review('all');const el=$('rv'+b.dataset.k);if(el)el.scrollIntoView({block:'center'})};
-$('retry').onclick=()=>{lbRes='';const r=S.rule;S=fresh();S.rule=r;build();save();cnt();$('submitTop').textContent='Submit test';$('result').classList.add('hide');renderQ();renderEssays();scrollTo(0,0)};
+$('retry').onclick=()=>{lbRes='';S=fresh();S.rule='4,2';build();save();cnt();$('submitTop').textContent='Submit test';$('result').classList.add('hide');renderQ();renderEssays();scrollTo(0,0)};
 $('toEss').onclick=()=>$('essays').scrollIntoView();
 renderQ();renderEssays();if(S.done){showResult();$('submitTop').textContent='See results'}
 if(S.done&&!S.rec){record();save()}
