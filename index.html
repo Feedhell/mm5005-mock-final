@@ -85,7 +85,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .track{grid-column:1/-1;grid-row:2}.opt{padding:10px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
 </style>
-<link rel="stylesheet" href="theme.css?v=5">
+<link rel="stylesheet" href="theme.css?v=6">
 </head>
 <body>
 <header class="band"><div class="wrap">
@@ -118,7 +118,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </div>
 <div class="card" id="essays" style="margin-top:24px">
 <h2>Part B: essays (5)</h2>
-<p class="note">Write your answer, then compare it with the full model answer, shown under each essay after you submit (or earlier with Show model answer). Essays are self-checked and not added to the multiple-choice score, because your notes don't say how essays are marked.</p>
+<p class="note">Write your answer, then compare it with the full model answer, shown under each essay after you submit. Essays are self-checked and not added to the multiple-choice score, because your notes don't say how essays are marked.</p>
 <div id="elist"></div>
 </div>
 </div>
@@ -189,8 +189,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lbs button.p{background:#17191c;color:#fff;border-color:#17191c}
 @media(max-width:560px){.lbd .hide-s{display:none}}
 </style>
-<script src="config.js?v=5"></script>
-<script src="shim.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="shim.js?v=6"></script>
 <script>
 window.LB=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -243,7 +243,8 @@ function rows(b){
   const bs=b==='all'?BOARDS.map(x=>x[0]):[b];
   const live=b===board&&state[b]==='ok'?shared[b]||[]:null;
   const ids=new Set((live||[]).map(e=>e.id));
-  const base=live?live.map(e=>Object.assign(e,{bd:b})).concat(local(b).filter(e=>!ids.has(e.id)).map(e=>Object.assign(e,{bd:b,only:1}))):bs.flatMap(bd=>local(bd).map(e=>Object.assign(e,{bd})));
+  const UNP=bb=>new Set(get(lkey(bb),[]).filter(x=>x.unposted).map(x=>String(x.id)));
+  const base=live?live.map(e=>Object.assign(e,{bd:b})).concat(local(b).filter(e=>!ids.has(e.id)&&UNP(b).has(e.id)).map(e=>Object.assign(e,{bd:b,only:1}))):bs.flatMap(bd=>local(bd).map(e=>Object.assign(e,{bd})));
   return base.sort((x,y)=>pct(y)-pct(x)||score(y)-score(x)||((x.sec&&y.sec)?x.sec-y.sec:0)||x.ts-y.ts);
 }
 let dlg=null;
@@ -310,6 +311,7 @@ async function save(res,name){
   e.id='L'+e.ts;const a=get(lkey(board),[]);a.push(e);put(lkey(board),a);addMine(e.id);
   const d=await db();
   if(d){try{const r=await ownRuns(d);r.push(e);await own(d).set({runs:r.slice(-60)});watch(board);return{where:'s',id:e.id}}catch(_){}}
+  {const a2=get(lkey(board),[]);a2.forEach(x=>{if(x.id===e.id)x.unposted=1});put(lkey(board),a2)}
   return{where:'l',id:e.id};
 }
 function form(el,res){
@@ -380,7 +382,7 @@ function renderSheet(){
   $('ans').textContent=S.a.filter(x=>x!==null).length+' / '+Q.length;
 }
 function renderEssays(){
-  $('elist').innerHTML=E.map((e,k)=>'<div class="essay"><b>Essay '+(k+1)+'.</b> '+esc(e.q)+'<textarea id="es'+k+'" aria-label="Essay '+(k+1)+'" '+(S.done?'readonly':'')+'></textarea>'+'<button class="reveal" data-k="'+k+'" '+(S.done?'hidden':'')+'>Show model answer</button><div class="model'+(S.done?'':' hide')+'" id="md'+k+'"><b>Key points:</b> '+esc(e.a)+'<div class="full"><b>Model answer</b>\n'+esc(e.full)+'</div></div></div>').join('');
+  $('elist').innerHTML=E.map((e,k)=>'<div class="essay"><b>Essay '+(k+1)+'.</b> '+esc(e.q)+'<textarea id="es'+k+'" aria-label="Essay '+(k+1)+'" '+(S.done?'readonly':'')+'></textarea>'+'<button class="reveal" data-k="'+k+'" hidden>Show model answer</button><div class="model'+(S.done?'':' hide')+'" id="md'+k+'"><b>Key points:</b> '+esc(e.a)+'<div class="full"><b>Model answer</b>\n'+esc(e.full)+'</div></div></div>').join('');
   document.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>{$('md'+b.dataset.k).classList.remove('hide');b.hidden=true});
   E.forEach((e,k)=>{const t=$('es'+k);t.value=S.e[k]||'';t.oninput=()=>{S.e[k]=t.value;save()}});
 }
