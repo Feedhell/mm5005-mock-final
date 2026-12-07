@@ -85,6 +85,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .track{grid-column:1/-1;grid-row:2}.opt{padding:10px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
 </style>
+<link rel="stylesheet" href="theme.css?v=3">
 </head>
 <body>
 <header class="band"><div class="wrap">
@@ -188,8 +189,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lbs button.p{background:#17191c;color:#fff;border-color:#17191c}
 @media(max-width:560px){.lbd .hide-s{display:none}}
 </style>
-<script src="config.js?v=2"></script>
-<script src="shim.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="shim.js?v=3"></script>
 <script>
 window.LB=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,7 +198,7 @@ const W=4,P=2,mem={};
 let ls=null;try{ls=window.localStorage;const t='mm5005lb-t';ls.setItem(t,'1');ls.removeItem(t)}catch(_){ls=null}
 const persist=!!ls;
 if(!ls)ls={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)}};
-const BOARDS=[['mock-final','Mock Exam Final'],['mock-A','Mock Exam A'],['mock-B','Mock Exam B'],['mock-C','Mock Exam C'],['blitz-1-s1','Blitz 1 · Real Sector 1'],['blitz-1-s2','Blitz 1 · Real Sector 2'],['blitz-1-s3','Blitz 1 · Real Sector 3'],['blitz-2','Blitz 2 Monetary'],['blitz-3','Blitz 3 Public'],['blitz-4','Blitz 4 External']];
+const BOARDS=[['mock-final','Mock Exam Final']];const _OLD=[['mock-A','Mock Exam A'],['mock-B','Mock Exam B'],['mock-C','Mock Exam C'],['blitz-1-s1','Blitz 1 · Real Sector 1'],['blitz-1-s2','Blitz 1 · Real Sector 2'],['blitz-1-s3','Blitz 1 · Real Sector 3'],['blitz-2','Blitz 2 Monetary'],['blitz-3','Blitz 3 Public'],['blitz-4','Blitz 4 External']];
 const BN=Object.fromEntries(BOARDS);let scope='';
 let board='',label='',dbp=null,subs={},shared={},state={},edit=null,conf=null,err='';
 const get=(k,d)=>{try{const v=JSON.parse(ls.getItem(k));return v==null?d:v}catch(_){return d}};
@@ -272,7 +273,7 @@ function paint(){
   if(err)h+='<p class="err">'+esc(err)+'</p>';
   if(!r.length)h+='<p class="empty">No scores yet'+(b===board?'. Finish a full round and save it here.':' for this selection on this browser. If you saved scores on another test link and they don’t show here, your browser keeps each link’s saved data separately.')+'</p>';
   else h+='<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Name</th>'+(all?'<th>Test</th>':'')+'<th class="n">Points</th><th class="n hide-s">Correct / wrong / blank</th><th class="n">Time</th><th class="hide-s">When</th><th><span class="hide-s" style="visibility:hidden">Actions</span></th></tr></thead><tbody>'+r.map((e,k)=>{
-    const key=e.bd+':'+e.id,me=e.src!=='s'||e.uid===uid;
+    const key=e.bd+':'+e.id,me=e.src!=='s'||e.uid===uid||!!window.LB_ADMIN;if(e.uid)KU[key]=e.uid;
     const nm=edit===key?'<input id="lbEdit" maxlength="40" aria-label="New name" value="'+esc(e.name)+'">':'<span class="nm">'+esc(e.name)+'</span>'+(e.only?' <span class="cwb">(this browser)</span>':'');
     const act=!me?'':edit===key?'<button data-a="ok" data-k="'+esc(key)+'">Save</button><button data-a="no">Cancel</button>':conf===key?'<button class="dg" data-a="del" data-k="'+esc(key)+'">Remove</button><button data-a="no">Keep</button>':'<button data-a="ren" data-k="'+esc(key)+'">Rename</button><button class="dg" data-a="ask" data-k="'+esc(key)+'" aria-label="Remove '+esc(e.name)+'">Remove</button>';
     return '<tr><td class="rk">'+(k+1)+'</td><td>'+nm+'</td>'+(all?'<td class="cwb">'+esc(BN[e.bd]||e.bd)+'</td>':'')+'<td class="n"><b>'+score(e)+'</b><span class="cwb"> / '+e.total*W+(all?' · '+Math.round(pct(e)*100)+'%':'')+'</span></td><td class="n cwb hide-s">'+e.correct+' / '+e.wrong+' / '+e.blank+'</td><td class="n cwb">'+(e.sec?tm(e.sec):'—')+'</td><td class="cwb hide-s">'+esc(fmt(e.ts))+'</td><td><div class="act">'+act+'</div></td></tr>';
@@ -280,17 +281,18 @@ function paint(){
   dlg.querySelector('#lbBody').innerHTML=h;
   const inp=dlg.querySelector('#lbEdit');if(inp){inp.focus();inp.select()}
 }
+const KU={};const tdoc=(d,key)=>d.collection('scores').doc(KU[key]||uid);async function runsOf(dc){const g=await dc.get();const v=g&&g.exists?g.data():null;return (v&&Array.isArray(v.runs))?v.runs:[]}
 function find(key){const i=key.indexOf(':');return{bd:key.slice(0,i),id:key.slice(i+1)}}
 async function rename(key,name){
   name=String(name||'').trim().slice(0,40);if(!name){err='The name can’t be empty.';paint();return}
   const {bd,id}=find(key);err='';
   const a=get(lkey(bd),[]);a.forEach(e=>{if(String(e.id)===id)e.name=name});put(lkey(bd),a);edit=null;paint();
-  const d=await db();if(d&&bd===board){try{const r=await ownRuns(d);if(r.some(e=>String(e.id)===id)){r.forEach(e=>{if(String(e.id)===id)e.name=name});await own(d).set({runs:r})}}catch(_){err='Could not rename it on the live board.';paint()}}
+  const d=await db();if(d&&bd===board){try{const dc=tdoc(d,key);const r=await runsOf(dc);if(r.some(e=>String(e.id)===id)){r.forEach(e=>{if(String(e.id)===id)e.name=name});await dc.set({runs:r})}}catch(_){err='Could not rename it on the live board.';paint()}}
 }
 async function remove(key){
   const {bd,id}=find(key);err='';conf=null;
   put(lkey(bd),get(lkey(bd),[]).filter(e=>String(e.id)!==id));paint();
-  const d=await db();if(d&&bd===board){try{const r=await ownRuns(d);if(r.some(e=>String(e.id)===id))await own(d).set({runs:r.filter(e=>String(e.id)!==id)})}catch(_){err='Could not remove it from the live board.';paint()}}
+  const d=await db();if(d&&bd===board){try{const dc=tdoc(d,key);const r=await runsOf(dc);if(r.some(e=>String(e.id)===id))await dc.set({runs:r.filter(e=>String(e.id)!==id)})}catch(_){err='Could not remove it from the live board.';paint()}}
 }
 function onAct(e){
   const b=e.target.closest('button[data-a]');if(!b)return;
