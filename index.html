@@ -85,7 +85,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .track{grid-column:1/-1;grid-row:2}.opt{padding:10px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
 </style>
-<link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="theme.css?v=9">
 </head>
 <body>
 <header class="band"><div class="wrap">
@@ -126,7 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <h3>Lembar jawaban</h3>
 <p>Tap a bubble to jump to that question. Keys 1–4 or A–D answer, arrows move.</p>
 <div class="bubs" id="bubs"></div>
-<div class="legend"><span>● answered</span><span>◌ flagged (dashed)</span><span>○ blank</span></div>
+<div class="legend"><span>● answered</span><span style="color:#b35f00;font-weight:700">⚑ flagged (orange)</span><span>○ blank</span></div>
 </aside>
 </section>
 
@@ -189,8 +189,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lbs button.p{background:#17191c;color:#fff;border-color:#17191c}
 @media(max-width:560px){.lbd .hide-s{display:none}}
 </style>
-<script src="config.js?v=8"></script>
-<script src="shim.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="shim.js?v=9"></script>
 <script>
 window.LB=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -374,7 +374,7 @@ function renderQ(){
   const ex=$('qexpl');
   if(S.done){ex.classList.remove('hide');ex.innerHTML='<b>Answer '+L[q.ans]+'.</b> '+esc(q.expl||'Keyed answer on the quiz card.')+'<div class="note" style="margin-top:6px">'+refs(q)+'</div>'}else ex.classList.add('hide');
   $('flag').textContent=S.f[S.i]?'Unflag':'Flag';
-  $('flag').disabled=$('clear').disabled=S.done;
+  $('flag').disabled=$('clear').disabled=S.done;$('flag').classList.toggle('on',!!S.f[S.i]);$('flag').textContent=S.f[S.i]?'⚑ Flagged':'Flag';
   renderSheet();
 }
 function renderSheet(){
